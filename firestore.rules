@@ -1,0 +1,217 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: users
+    // Fields:
+    //   - name: string (required)
+    //   - email: string (required, format: email)
+    //   - role: string (required, enum: ['ADMIN', 'MANAGER', 'EMPLOYEE'])
+    //   - mobile: string (optional)
+    //   - isActive: bool (required)
+    //   - lastLocation: map (optional) { lat: number, lng: number, timestamp: string }
+    //   - createdAt: timestamp (required)
+    //
+    // Collection: attendance
+    // Fields:
+    //   - userId: string (required, matches auth.uid)
+    //   - checkInTime: timestamp (required)
+    //   - checkOutTime: timestamp (optional)
+    //   - checkInLat: number (required)
+    //   - checkInLng: number (required)
+    //   - checkOutLat: number (optional)
+    //   - checkOutLng: number (optional)
+    //   - status: string (required)
+    //
+    // Collection: tasks
+    // Fields:
+    //   - title: string (required)
+    //   - description: string (optional)
+    //   - assignedTo: string (required, user ID)
+    //   - status: string (required, enum: ['PENDING', 'IN_PROGRESS', 'DONE'])
+    //   - notes: string (optional)
+    //   - photos: list (optional)
+    //   - dueDate: timestamp (optional)
+    //   - createdBy: string (required, admin ID)
+    //   - createdAt: timestamp (required)
+    //
+    // Collection: locationHistory
+    // Fields:
+    //   - userId: string (required, matches auth.uid)
+    //   - lat: number (required)
+    //   - lng: number (required)
+    //   - timestamp: timestamp (required)
+    //   - speed: number (optional)
+    //
+    // Collection: orders
+    // Fields:
+    //   - userId: string (required)
+    //   - clientName: string (required)
+    //   - items: list (required)
+    //   - totalAmount: number (required)
+    //   - status: string (required, enum: ['PENDING', 'CONFIRMED', 'CANCELLED'])
+    //   - createdAt: timestamp (required)
+    //
+    // Collection: expenses
+    // Fields:
+    //   - userId: string (required)
+    //   - type: string (required, enum: ['FUEL', 'FOOD', 'STAY', 'OTHER'])
+    //   - amount: number (required)
+    //   - description: string (optional)
+    //   - receiptUrl: string (optional)
+    //   - status: string (required, enum: ['PENDING', 'APPROVED', 'REJECTED'])
+    //   - createdAt: timestamp (required)
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() &&
+        (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'ADMIN' ||
+          (request.auth.token.email == "vipulchobisa@gmail.com" && request.auth.token.email_verified == true));
+    }
+
+    function isValidEmail(email) {
+      return email is string && email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+
+    function isValidUser(data) {
+      return data.name is string && data.name.size() > 0 && data.name.size() < 100 &&
+             data.email is string && isValidEmail(data.email) &&
+             data.role in ['ADMIN', 'MANAGER', 'EMPLOYEE'] &&
+             data.isActive is bool;
+    }
+
+    function isValidAttendance(data) {
+      return data.userId is string &&
+             data.checkInTime is timestamp &&
+             data.status in ['PRESENT', 'ABSENT', 'LATE'];
+    }
+
+    function isValidTask(data) {
+      return data.title is string && data.title.size() > 0 && data.title.size() < 200 &&
+             data.assignedTo is string &&
+             data.status in ['PENDING', 'IN_PROGRESS', 'DONE'] &&
+             data.createdBy is string;
+    }
+
+    function isValidLocation(data) {
+      return data.userId is string &&
+             data.lat is number &&
+             data.lng is number &&
+             data.timestamp is timestamp;
+    }
+
+    function isValidGeofence(data) {
+      return data.name is string && data.name.size() > 0 &&
+             data.lat is number && data.lng is number &&
+             data.radius is number && data.radius > 0;
+    }
+
+    function isValidOrder(data) {
+      return data.userId is string &&
+             data.clientName is string && data.clientName.size() > 0 &&
+             data.items is list &&
+             data.totalAmount is number &&
+             data.status in ['PENDING', 'CONFIRMED', 'CANCELLED'];
+    }
+
+    function isValidExpense(data) {
+      return data.userId is string &&
+             data.type in ['FUEL', 'FOOD', 'STAY', 'OTHER'] &&
+             data.amount is number && data.amount > 0 &&
+             data.status in ['PENDING', 'APPROVED', 'REJECTED'];
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    match /users/{userId} {
+      allow read: if isOwner(userId) || isAdmin();
+      allow create: if isAuthenticated() && isValidUser(request.resource.data) && 
+                    ((isOwner(userId) && request.resource.data.role == 'EMPLOYEE') || isAdmin());
+      allow update: if isAuthenticated() && isValidUser(request.resource.data) && 
+                    ((isOwner(userId) && request.resource.data.role == resource.data.role) || isAdmin());
+    }
+
+    match /attendance/{id} {
+      allow read: if isAuthenticated() && (request.auth.uid == resource.data.userId || isAdmin());
+      allow create: if isAuthenticated() && isValidAttendance(request.resource.data) && 
+                    (request.auth.uid == request.resource.data.userId || isAdmin());
+      allow update: if isAuthenticated() && isValidAttendance(request.resource.data) && 
+                    (request.auth.uid == resource.data.userId || isAdmin());
+    }
+
+    match /tasks/{id} {
+      allow read: if isAuthenticated() && (request.auth.uid == resource.data.assignedTo || isAdmin());
+      allow create: if isAdmin() && isValidTask(request.resource.data);
+      allow update: if isAuthenticated() && (
+        (request.auth.uid == resource.data.assignedTo && 
+         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'notes', 'photos'])) ||
+        isAdmin()
+      ) && isValidTask(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /locationHistory/{id} {
+      allow read: if isAdmin() || (isAuthenticated() && request.auth.uid == resource.data.userId);
+      allow create: if isAuthenticated() && isValidLocation(request.resource.data) && 
+                    (request.auth.uid == request.resource.data.userId || isAdmin());
+    }
+
+    match /geofences/{id} {
+      allow read: if isAuthenticated();
+      allow create, update, delete: if isAdmin() && isValidGeofence(request.resource.data);
+    }
+
+    match /orders/{id} {
+      allow read: if isAuthenticated() && (request.auth.uid == resource.data.userId || isAdmin());
+      allow create: if isAuthenticated() && isValidOrder(request.resource.data) && 
+                    (request.auth.uid == request.resource.data.userId || isAdmin());
+      allow update: if isAuthenticated() && isValidOrder(request.resource.data) && 
+                    (request.auth.uid == resource.data.userId || isAdmin());
+    }
+
+    match /expenses/{id} {
+      allow read: if isAuthenticated() && (request.auth.uid == resource.data.userId || isAdmin());
+      allow create: if isAuthenticated() && isValidExpense(request.resource.data) && 
+                    (request.auth.uid == request.resource.data.userId || isAdmin());
+      allow update: if isAuthenticated() && isValidExpense(request.resource.data) && 
+                    (request.auth.uid == resource.data.userId || isAdmin());
+    }
+
+    match /geofenceLogs/{id} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && 
+                    (request.auth.uid == request.resource.data.userId || isAdmin());
+    }
+
+    // Default deny
+    match /{path=**} {
+      allow read, write: if false;
+    }
+  }
+}

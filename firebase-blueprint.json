@@ -1,0 +1,149 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "System users including admins, managers, and employees.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "Full name of the user" },
+        "email": { "type": "string", "format": "email", "description": "Email address" },
+        "role": { "type": "string", "enum": ["ADMIN", "MANAGER", "EMPLOYEE"], "description": "User role" },
+        "mobile": { "type": "string", "description": "Mobile number" },
+        "isActive": { "type": "boolean", "description": "Whether the user is active" },
+        "lastLocation": {
+          "type": "object",
+          "properties": {
+            "lat": { "type": "number" },
+            "lng": { "type": "number" },
+            "timestamp": { "type": "string", "format": "date-time" }
+          }
+        },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "email", "role"]
+    },
+    "Attendance": {
+      "title": "Attendance",
+      "description": "Check-in and check-out records for employees.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Reference to the user" },
+        "checkInTime": { "type": "string", "format": "date-time" },
+        "checkOutTime": { "type": "string", "format": "date-time" },
+        "checkInLat": { "type": "number" },
+        "checkInLng": { "type": "number" },
+        "checkOutLat": { "type": "number" },
+        "checkOutLng": { "type": "number" },
+        "status": { "type": "string", "enum": ["PRESENT", "ABSENT", "LATE"] }
+      },
+      "required": ["userId", "checkInTime", "checkInLat", "checkInLng"]
+    },
+    "Task": {
+      "title": "Task",
+      "description": "Tasks assigned to field employees.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "assignedTo": { "type": "string", "description": "User ID of the employee" },
+        "status": { "type": "string", "enum": ["PENDING", "IN_PROGRESS", "DONE"] },
+        "notes": { "type": "string" },
+        "photos": { "type": "array", "items": { "type": "string" } },
+        "dueDate": { "type": "string", "format": "date-time" },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "assignedTo", "status"]
+    },
+    "LocationHistory": {
+      "title": "LocationHistory",
+      "description": "Historical GPS coordinates for route tracking.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "speed": { "type": "number" }
+      },
+      "required": ["userId", "lat", "lng", "timestamp"]
+    },
+    "Geofence": {
+      "title": "Geofence",
+      "description": "Virtual perimeters for location-based alerts.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "radius": { "type": "number", "description": "Radius in meters" },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "lat", "lng", "radius"]
+    },
+    "GeofenceLog": {
+      "title": "GeofenceLog",
+      "description": "Logs when an employee enters or exits a geofence.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "userName": { "type": "string" },
+        "geofenceId": { "type": "string" },
+        "geofenceName": { "type": "string" },
+        "eventType": { "type": "string", "enum": ["ENTER", "EXIT"] },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "userName", "geofenceId", "geofenceName", "eventType", "timestamp"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Product orders booked by field sales employees.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "clientName": { "type": "string" },
+        "items": { 
+          "type": "array", 
+          "items": { 
+            "type": "object",
+            "properties": {
+              "name": { "type": "string" },
+              "quantity": { "type": "number" },
+              "price": { "type": "number" }
+            }
+          }
+        },
+        "totalAmount": { "type": "number" },
+        "status": { "type": "string", "enum": ["PENDING", "CONFIRMED", "CANCELLED"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "clientName", "items", "totalAmount"]
+    },
+    "Expense": {
+      "title": "Expense",
+      "description": "Travel or operational expenses submitted by employees.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "type": { "type": "string", "enum": ["FUEL", "FOOD", "STAY", "OTHER"] },
+        "amount": { "type": "number" },
+        "description": { "type": "string" },
+        "receiptUrl": { "type": "string" },
+        "status": { "type": "string", "enum": ["PENDING", "APPROVED", "REJECTED"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "type", "amount", "status"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": { "schema": "User", "description": "User profiles" },
+    "/attendance/{attendanceId}": { "schema": "Attendance", "description": "Attendance logs" },
+    "/tasks/{taskId}": { "schema": "Task", "description": "Task assignments" },
+    "/locationHistory/{historyId}": { "schema": "LocationHistory", "description": "GPS breadcrumbs" },
+    "/geofences/{geofenceId}": { "schema": "Geofence", "description": "Geofence definitions" },
+    "/geofenceLogs/{logId}": { "schema": "GeofenceLog", "description": "Geofence entry/exit logs" },
+    "/orders/{orderId}": { "schema": "Order", "description": "Sales orders" },
+    "/expenses/{expenseId}": { "schema": "Expense", "description": "Expense claims" }
+  }
+}
