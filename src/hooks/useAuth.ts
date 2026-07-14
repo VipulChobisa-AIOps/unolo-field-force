@@ -20,7 +20,7 @@ export function useAuth() {
 
   useEffect(() => {
     // Check for developer mock session first
-    const mockSession = localStorage.getItem('unolo_mock_user');
+    const mockSession = localStorage.getItem('fieldforce_mock_user');
     if (mockSession) {
       try {
         const mockProfile = JSON.parse(mockSession);
@@ -34,7 +34,7 @@ export function useAuth() {
         setLoading(false);
         return;
       } catch (e) {
-        localStorage.removeItem('unolo_mock_user');
+        localStorage.removeItem('fieldforce_mock_user');
       }
     }
 

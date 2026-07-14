@@ -1,4 +1,4 @@
--- Database Schema DDL for Unolo Field Force reports store in PostgreSQL
+-- Database Schema DDL for Field Force Management by AskforWrite — PostgreSQL
 
 -- 1. Users Table
 CREATE TABLE IF NOT EXISTS users (

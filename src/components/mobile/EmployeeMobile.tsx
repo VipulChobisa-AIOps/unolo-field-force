@@ -104,10 +104,10 @@ export function EmployeeMobile({
   // Geofencing and Offline states
   const [geofences, setGeofences] = useState<any[]>([]);
   const [insideGeofences, setInsideGeofences] = useState<string[]>(() => {
-    return JSON.parse(localStorage.getItem('unolo_inside_geofences') || '[]');
+    return JSON.parse(localStorage.getItem('fieldforce_inside_geofences') || '[]');
   });
   const [offlineQueue, setOfflineQueue] = useState<any[]>(() => {
-    return JSON.parse(localStorage.getItem('unolo_offline_queue') || '[]');
+    return JSON.parse(localStorage.getItem('fieldforce_offline_queue') || '[]');
   });
   const [isOffline, setIsOffline] = useState(false);
   const [simulatedCoords, setSimulatedCoords] = useState<{lat: number; lng: number} | null>(null);
@@ -211,7 +211,7 @@ export function EmployeeMobile({
     }
 
     setInsideGeofences(newInside);
-    localStorage.setItem('unolo_inside_geofences', JSON.stringify(newInside));
+    localStorage.setItem('fieldforce_inside_geofences', JSON.stringify(newInside));
   };
 
   const logLocation = async (lat: number, lng: number, speed: number | null) => {
@@ -245,7 +245,7 @@ export function EmployeeMobile({
       if (isOffline || offlineQueue.length === 0) return;
       const queueToProcess = [...offlineQueue];
       setOfflineQueue([]);
-      localStorage.removeItem('unolo_offline_queue');
+      localStorage.removeItem('fieldforce_offline_queue');
 
       toast.info(`Connection restored. Syncing ${queueToProcess.length} offline updates...`);
 
@@ -446,7 +446,7 @@ export function EmployeeMobile({
       };
       const updatedQueue = [...offlineQueue, newQueueItem];
       setOfflineQueue(updatedQueue);
-      localStorage.setItem('unolo_offline_queue', JSON.stringify(updatedQueue));
+      localStorage.setItem('fieldforce_offline_queue', JSON.stringify(updatedQueue));
       
       setTasks(prev => prev.map(t => t.id === taskId ? { ...t, status, notes: updateData.notes, photos: updateData.photos } : t));
       toast.warning('Offline mode: Task update queued locally');
@@ -537,7 +537,7 @@ export function EmployeeMobile({
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 bg-indigo-500 rounded-lg flex items-center justify-center font-bold text-white text-xs">U</div>
             <div>
-              <h1 className="text-sm font-bold text-foreground">Unolo Mobile</h1>
+              <h1 className="text-sm font-bold text-foreground">Field Force by AskforWrite</h1>
               <p className="text-[10px] text-muted-foreground font-medium uppercase tracking-wider">{format(new Date(), 'EEEE, MMM do')}</p>
             </div>
           </div>

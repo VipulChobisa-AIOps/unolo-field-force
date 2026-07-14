@@ -1,29 +1,30 @@
-# Unolo — Field Force Management System
+# Field Force Management by AskforWrite
 
 > **Enterprise-grade field force management platform** with real-time GPS tracking, geo-fencing, task management, and a live admin dashboard. Built with React, Node.js, PostgreSQL, and Firebase.
 
 ![Stack](https://img.shields.io/badge/Stack-React_%2B_Node.js_%2B_PostgreSQL-informational?style=flat-square)
 ![Firebase](https://img.shields.io/badge/Auth-Firebase-FFCA28?style=flat-square&logo=firebase)
+![Brand](https://img.shields.io/badge/By-AskforWrite-6366f1?style=flat-square)
 ![License](https://img.shields.io/badge/License-MIT-green?style=flat-square)
 
 ---
 
 ## 📋 System Overview
 
-Unolo is a full-stack **Field Force Management App** that enables organizations to manage their mobile workforce in real time. It covers the complete employee lifecycle — from login and GPS check-in to task completion and exportable reports.
+**Field Force Management by AskforWrite** is a full-stack platform that enables organizations to manage their mobile workforce in real time. It covers the complete employee lifecycle — from login and GPS check-in to task completion and exportable reports.
 
 ### Architecture
 
 ```
 ┌──────────────────────┐     ┌─────────────────────────┐
 │   Admin Dashboard    │     │   Employee Mobile App    │
-│   (React + Vite)     │     │   (React PWA / RN)       │
+│   (React + Vite)     │     │   (React PWA)            │
 └────────┬─────────────┘     └──────────┬──────────────┘
          │                              │
          ▼                              ▼
 ┌─────────────────────────────────────────────────────┐
 │             Node.js / Express REST API               │
-│                   (server.js)                        │
+│                   (server.js : port 4000)            │
 └──────────────────────┬──────────────────────────────┘
                        │
          ┌─────────────┴─────────────┐
@@ -78,12 +79,11 @@ Unolo is a full-stack **Field Force Management App** that enables organizations 
 | Layer | Technology |
 |---|---|
 | Frontend (Admin) | React 19, TypeScript, Tailwind CSS, Recharts |
-| Frontend (Employee) | React PWA / React Native |
+| Frontend (Employee) | React PWA |
 | Backend API | Node.js, Express.js |
-| Database | PostgreSQL (with PostGIS for spatial queries) |
+| Database | PostgreSQL |
 | Authentication | Firebase Auth |
 | Push Notifications | Firebase Cloud Messaging (FCM) |
-| Maps | Google Maps / Leaflet.js |
 | UI Components | shadcn/ui, Radix UI, Lucide Icons |
 | Animations | Framer Motion |
 | File Export | XLSX, jsPDF |
@@ -99,8 +99,8 @@ Unolo is a full-stack **Field Force Management App** that enables organizations 
 
 ### 1. Clone & Install
 ```bash
-git clone https://github.com/VipulChobisa-AIOps/unolo-field-force.git
-cd unolo-field-force
+git clone https://github.com/VipulChobisa-AIOps/field-force-management.git
+cd field-force-management
 npm install
 ```
 
@@ -112,7 +112,7 @@ cp .env.example .env.local
 
 ```env
 # Database
-DATABASE_URL=postgresql://user:password@localhost:5432/unolo_db
+DATABASE_URL=postgresql://user:password@localhost:5432/fieldforce_db
 
 # Firebase
 VITE_FIREBASE_API_KEY=your_firebase_api_key
@@ -125,7 +125,7 @@ GEMINI_API_KEY=your_gemini_api_key
 
 ### 3. Initialize Database
 ```bash
-psql -U postgres -d unolo_db -f schema.sql
+psql -U postgres -d fieldforce_db -f schema.sql
 ```
 
 ### 4. Run Development
@@ -142,7 +142,7 @@ npm run dev
 ## 📂 Project Structure
 
 ```
-unolo/
+field-force-management/
 ├── src/
 │   ├── components/
 │   │   ├── dashboard/
@@ -151,11 +151,11 @@ unolo/
 │   │   │   └── EmployeeMobile.tsx    # Employee app (check-in, tasks, GPS)
 │   │   └── ui/                       # Shared UI components (shadcn/ui)
 │   ├── hooks/                        # Custom React hooks
-│   ├── lib/                          # Utility functions
+│   ├── lib/                          # Firebase & utility functions
 │   ├── App.tsx                       # Root with role-based routing
 │   └── main.tsx
-├── server.js                         # Express REST API + WebSocket
-├── schema.sql                        # PostgreSQL schema with PostGIS
+├── server.js                         # Express REST API
+├── schema.sql                        # Full PostgreSQL schema
 ├── firestore.rules                   # Firebase security rules
 ├── firebase-blueprint.json           # Firebase project configuration
 ├── .env.example                      # Environment variable template
@@ -169,10 +169,10 @@ unolo/
 Key tables in `schema.sql`:
 - `users` — Employee profiles with roles
 - `attendance` — Check-in/out records with GPS coordinates
-- `locations` — Real-time GPS location stream (PostGIS geometry)
 - `tasks` — Task assignments with status and attachments
-- `geofences` — Configured zones with polygon coordinates
-- `reports` — Generated attendance and activity reports
+- `orders` — Product orders per field employee
+- `expenses` — Expense claims and approvals
+- `geofence_logs` — Entry/exit events per zone
 
 ---
 
@@ -182,7 +182,7 @@ Key tables in `schema.sql`:
 |---|:---:|:---:|:---:|
 | Live Map (all employees) | ✅ | ✅ | ❌ |
 | Task Creation | ✅ | ✅ | ❌ |
-| Task Update | ✅ | ✅ | ✅ |
+| Task Status Update | ✅ | ✅ | ✅ |
 | Export Reports | ✅ | ✅ | ❌ |
 | Check-in / Check-out | ❌ | ❌ | ✅ |
 | View Own Tasks | ✅ | ✅ | ✅ |
@@ -196,7 +196,7 @@ Key tables in `schema.sql`:
 B.Tech (Computer Engineering) · MBA (Operations & Production Management)
 
 - 🔗 GitHub: [VipulChobisa-AIOps](https://github.com/VipulChobisa-AIOps)
-- 🌐 Web: [ask4write.com](https://ask4write.com)
+- 🌐 Web: [ask4write.com](https://ask4write.com) | [askforwrite.info](https://askforwrite.info)
 - 📺 YouTube: [@vipulrockstar](https://youtube.com/@vipulrockstar)
 
 ---

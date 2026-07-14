@@ -23,7 +23,7 @@ export default function App() {
   
   // Theme state
   const [theme, setTheme] = useState<'light' | 'dark'>(() => {
-    return (localStorage.getItem('unolo_theme') as 'light' | 'dark') || 'dark';
+    return (localStorage.getItem('fieldforce_theme') as 'light' | 'dark') || 'dark';
   });
 
   // Auth form states
@@ -39,7 +39,7 @@ export default function App() {
     } else {
       document.documentElement.classList.remove('dark');
     }
-    localStorage.setItem('unolo_theme', theme);
+    localStorage.setItem('fieldforce_theme', theme);
   }, [theme]);
 
   // Sync theme to Firestore user profile if logged in
@@ -125,7 +125,7 @@ export default function App() {
         isMock: true
       };
       
-      localStorage.setItem('unolo_mock_user', JSON.stringify(mockProfile));
+      localStorage.setItem('fieldforce_mock_user', JSON.stringify(mockProfile));
       toast.success('Started developer sandbox session');
       
       // Delay slightly to allow toast, then reload to apply state
@@ -138,7 +138,7 @@ export default function App() {
   };
 
   const handleLogout = async () => {
-    localStorage.removeItem('unolo_mock_user');
+    localStorage.removeItem('fieldforce_mock_user');
     try {
       await auth.signOut();
     } catch (err) {
@@ -175,7 +175,7 @@ export default function App() {
             <div className="mx-auto bg-indigo-500 w-14 h-14 rounded-2xl flex items-center justify-center mb-2 shadow-lg shadow-indigo-500/20">
               <ShieldCheck className="w-7 h-7 text-white" />
             </div>
-            <CardTitle className="text-3xl font-bold tracking-tight text-foreground">Unolo</CardTitle>
+            <CardTitle className="text-3xl font-bold tracking-tight text-foreground">Field Force</CardTitle>
             <CardDescription className="text-muted-foreground font-medium uppercase tracking-widest text-[10px]">
               Field Force Management Software
             </CardDescription>

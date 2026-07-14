@@ -97,7 +97,7 @@ export function AdminDashboard({
   const [routePoints, setRoutePoints] = useState<any[]>([]);
 
   // Webhook and Geofence states
-  const [webhookUrl, setWebhookUrl] = useState(() => localStorage.getItem('unolo_webhook_url') || '');
+  const [webhookUrl, setWebhookUrl] = useState(() => localStorage.getItem('fieldforce_webhook_url') || '');
   const [newGeofence, setNewGeofence] = useState({
     name: '',
     lat: '',
@@ -253,7 +253,7 @@ export function AdminDashboard({
     }
     setSyncing(true);
     try {
-      localStorage.setItem('unolo_webhook_url', webhookUrl);
+      localStorage.setItem('fieldforce_webhook_url', webhookUrl);
       const payload = {
         users,
         tasks,
@@ -335,7 +335,7 @@ export function AdminDashboard({
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 bg-indigo-500 rounded-xl flex items-center justify-center font-bold text-white shadow-lg shadow-indigo-500/20">U</div>
           <div>
-            <h1 className="text-xl font-bold tracking-tight text-foreground">Unolo <span className="font-light opacity-50">Admin</span></h1>
+            <h1 className="text-xl font-bold tracking-tight text-foreground">Field Force <span className="font-light opacity-50">Admin</span></h1>
             <div className="flex items-center gap-2 text-[10px] text-muted-foreground uppercase tracking-widest font-semibold">
               <div className="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse" />
               Operational Intelligence
@@ -895,7 +895,7 @@ export function AdminDashboard({
           </div>
           <Card className="border-border bg-indigo-600/10 p-8 text-center">
             <h2 className="text-xl font-bold text-foreground mb-2">Ready to digitize your field force?</h2>
-            <p className="text-muted-foreground text-sm mb-6">Unolo is trusted by top brands to manage thousands of field employees efficiently.</p>
+            <p className="text-muted-foreground text-sm mb-6">Field Force Management by AskforWrite is trusted by organizations to manage their field employees efficiently.</p>
             <Button className="bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl px-8">
               Explore Enterprise Solutions
             </Button>
@@ -1008,10 +1008,10 @@ export function AdminDashboard({
       {/* Footer */}
       <div className="pt-8 pb-4 border-t border-border flex flex-col md:flex-row justify-between items-center gap-4">
         <p className="text-[10px] text-muted-foreground font-medium uppercase tracking-widest">
-          © {new Date().getFullYear()} Unolo • Enterprise Field Force OS
+          © {new Date().getFullYear()} Field Force Management by AskforWrite
         </p>
         <div className="flex gap-6">
-          <a href="https://unolo.com" target="_blank" rel="noreferrer" className="text-[10px] text-indigo-400 hover:text-indigo-300 font-bold uppercase tracking-widest transition-colors">
+          <a href="https://ask4write.com" target="_blank" rel="noreferrer" className="text-[10px] text-indigo-400 hover:text-indigo-300 font-bold uppercase tracking-widest transition-colors">
             Official Website
           </a>
           <span className="text-[10px] text-muted-foreground font-medium uppercase tracking-widest">

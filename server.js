@@ -13,7 +13,7 @@ const { Pool } = pg;
 
 // Connection Pool Configuration
 const pool = new Pool({
-  connectionString: process.env.DATABASE_URL || 'postgresql://postgres:postgres@localhost:5432/unolo_db'
+  connectionString: process.env.DATABASE_URL || 'postgresql://postgres:postgres@localhost:5432/fieldforce_db'
 });
 
 // Sync endpoint to ingest full report payload
@@ -178,5 +178,5 @@ app.get('/health', async (req, res) => {
 
 const PORT = process.env.PORT || 4000;
 app.listen(PORT, '0.0.0.0', () => {
-  console.log(`[SERVER START] Unolo Ingestion API receiver listening on port ${PORT}`);
+  console.log(`[SERVER START] Field Force Management by AskforWrite — API listening on port ${PORT}`);
 });
